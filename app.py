@@ -58,40 +58,37 @@ if "listing_message" not in st.session_state:
 st.markdown("""
 <style>
 
-/* MAIN APPLICATION */
+/* MAIN BACKGROUND */
 
 .stApp {
     background-color: #F1E9DC;
     color: #003330;
 }
 
-/* REMOVE DEFAULT HEADER BACKGROUND */
+/* STREAMLIT HEADER */
 
 [data-testid="stHeader"] {
     background-color: #F1E9DC !important;
+    height: 3.75rem;
 }
 
 /* HIDE SIDEBAR */
 
 [data-testid="stSidebar"] {
-    display: none;
+    display: none !important;
 }
 
-/* HIDE STREAMLIT FOOTER */
+/* HIDE FOOTER */
 
-#MainMenu {
+#MainMenu, footer {
     visibility: hidden;
 }
 
-footer {
-    visibility: hidden;
-}
-
-/* MAIN CONTENT SPACING */
+/* MAIN CONTENT SPACING - NAVBAR FIX */
 
 .block-container {
-    padding-top: 0.8rem;
-    padding-bottom: 3rem;
+    padding-top: 5rem !important;
+    padding-bottom: 3rem !important;
     max-width: 1400px;
 }
 
@@ -117,7 +114,7 @@ div[data-testid="stButton"] button {
     transition: 0.2s ease;
 }
 
-/* BUTTON HOVER */
+/* HOVER */
 
 div[data-testid="stButton"] button:hover {
     background-color: #FD6A1D;
@@ -125,7 +122,7 @@ div[data-testid="stButton"] button:hover {
     border-color: #FD6A1D;
 }
 
-/* PRIMARY BUTTON */
+/* ACTIVE NAVIGATION */
 
 div[data-testid="stButton"] button[kind="primary"] {
     background-color: #FD6A1D;
@@ -133,7 +130,7 @@ div[data-testid="stButton"] button[kind="primary"] {
     border: 1px solid #FD6A1D;
 }
 
-/* HERO SECTION */
+/* HERO */
 
 .hero {
     background: #003330;
@@ -154,7 +151,7 @@ div[data-testid="stButton"] button[kind="primary"] {
     font-size: 17px;
 }
 
-/* SECTION HEADINGS */
+/* SECTION TITLES */
 
 .section-title {
     color: #003330;
@@ -180,7 +177,7 @@ div[data-testid="stButton"] button[kind="primary"] {
     color: #003330 !important;
 }
 
-/* PRICE */
+/* PRICES */
 
 .price {
     color: #FD6A1D;
@@ -264,16 +261,18 @@ hr {
     opacity: 0.25;
 }
 
-/* LINKS */
-
-a {
-    color: #FD6A1D !important;
-}
-
 /* ALERTS */
 
 [data-testid="stAlert"] {
     border-radius: 12px;
+}
+
+/* RESPONSIVE NAVIGATION */
+
+@media (max-width: 900px) {
+    .block-container {
+        padding-top: 4.5rem !important;
+    }
 }
 
 </style>
@@ -281,23 +280,15 @@ a {
 
 
 # =========================================
-# TOP NAVIGATION BAR
+# TOP NAVIGATION
 # =========================================
 
 if st.session_state.user:
 
-    user = st.session_state.user
-
-    if user["role"] == "customer":
-        nav_options = [
-            "Customer Dashboard",
-            "Logout"
-        ]
+    if st.session_state.user["role"] == "customer":
+        nav_options = ["Customer Dashboard", "Logout"]
     else:
-        nav_options = [
-            "Restaurant Dashboard",
-            "Logout"
-        ]
+        nav_options = ["Restaurant Dashboard", "Logout"]
 
 else:
 
@@ -311,82 +302,51 @@ else:
         "Contact"
     ]
 
-
 if st.session_state.page not in nav_options:
     st.session_state.page = nav_options[0]
 
-
-# Navigation layout
+# Use a responsive navigation layout
 if st.session_state.user:
-
     nav_columns = st.columns([2.2, 2.0, 1.0])
-
 else:
-
-    nav_columns = st.columns([
-        1.7,
-        0.75,
-        1.25,
-        0.85,
-        1.45,
-        0.65,
-        0.65,
-        0.65
-    ])
-
-
-# LOGO
+    nav_columns = st.columns([1.7, 1, 1.2, 1, 1.4, 0.8, 0.8, 0.8])
 
 with nav_columns[0]:
-
     st.markdown("""
-    <div style="
-        display:flex;
-        align-items:center;
-        height:48px;
-    ">
+    <div style="height:48px; display:flex; align-items:center;">
         <h2 style="
             color:#003330 !important;
             margin:0;
             font-size:27px;
             white-space:nowrap;
-        ">
-            🍱 ResQFood
-        </h2>
+        ">🍱 ResQFood</h2>
     </div>
     """, unsafe_allow_html=True)
 
-
-# NAVIGATION BUTTONS
-
 for index, option in enumerate(nav_options):
 
-    column = nav_columns[index + 1]
-
-    with column:
-
-        is_active = st.session_state.page == option
+    with nav_columns[index + 1]:
 
         if st.button(
             option,
             key="navigation_" + option,
-            type="primary" if is_active else "secondary",
+            type=(
+                "primary"
+                if st.session_state.page == option
+                else "secondary"
+            ),
             use_container_width=True
         ):
 
             if option == "Logout":
-
                 st.session_state.user = None
                 st.session_state.page = "Home"
                 st.session_state.cart = {}
                 st.session_state.listing_message = None
-
             else:
-
                 st.session_state.page = option
 
             st.rerun()
-
 
 page = st.session_state.page
 
@@ -400,13 +360,9 @@ if page == "Home":
     st.markdown("""
     <div class="hero">
         <h1>Save Food. Save Money. 🌱</h1>
-        <p>
-            Discover eligible surplus food from nearby restaurants
-            at discounted prices.
-        </p>
-        <p>
-            Together, let's build a world with less food waste.
-        </p>
+        <p>Discover eligible surplus food from nearby restaurants
+        at discounted prices.</p>
+        <p>Together, let's build a world with less food waste.</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -441,22 +397,13 @@ if page == "Home":
     f1, f2, f3 = st.columns(3)
 
     with f1:
-        st.info(
-            "🏪 **For Restaurants**\n\n"
-            "Sell eligible surplus food and recover revenue."
-        )
+        st.info("🏪 **For Restaurants**\n\nSell eligible surplus food and recover revenue.")
 
     with f2:
-        st.info(
-            "🛒 **For Customers**\n\n"
-            "Discover delicious food at discounted prices."
-        )
+        st.info("🛒 **For Customers**\n\nDiscover delicious food at discounted prices.")
 
     with f3:
-        st.info(
-            "🤖 **AI Powered**\n\n"
-            "Predict demand and manage food inventory."
-        )
+        st.info("🤖 **AI Powered**\n\nPredict demand and manage food inventory.")
 
     st.divider()
 
@@ -558,12 +505,8 @@ elif page == "Customer Register":
                 st.error("Passwords do not match.")
 
             else:
-
                 success, message = register_user(
-                    name,
-                    email,
-                    password,
-                    "customer"
+                    name, email, password, "customer"
                 )
 
                 if success:
@@ -599,12 +542,8 @@ elif page == "Restaurant Register":
         if submitted:
 
             if not all([
-                owner_name.strip(),
-                restaurant_name.strip(),
-                address.strip(),
-                email.strip(),
-                password,
-                confirm
+                owner_name.strip(), restaurant_name.strip(),
+                address.strip(), email.strip(), password, confirm
             ]):
                 st.error("Please fill in all required fields.")
 
@@ -618,7 +557,6 @@ elif page == "Restaurant Register":
                 st.error("Passwords do not match.")
 
             else:
-
                 success, message = register_user(
                     owner_name,
                     email,
@@ -660,14 +598,12 @@ elif page == "Customer Login":
                 st.error("Please enter your email and password.")
 
             else:
-
                 user = login_user(email, password, "customer")
 
                 if user:
                     st.session_state.user = user
                     st.session_state.page = "Customer Dashboard"
                     st.rerun()
-
                 else:
                     st.error("Invalid email or password.")
 
@@ -696,14 +632,12 @@ elif page == "Restaurant Login":
                 st.error("Please enter your email and password.")
 
             else:
-
                 user = login_user(email, password, "restaurant")
 
                 if user:
                     st.session_state.user = user
                     st.session_state.page = "Restaurant Dashboard"
                     st.rerun()
-
                 else:
                     st.error("Invalid email or password.")
 
@@ -724,10 +658,6 @@ elif page == "Customer Dashboard":
         unsafe_allow_html=True
     )
 
-    st.write(
-        "Discover eligible surplus food from restaurants at discounted prices."
-    )
-
     search_col, category_col = st.columns([2, 1])
 
     with search_col:
@@ -745,14 +675,8 @@ elif page == "Customer Dashboard":
             ]
         )
 
-    # RECOMMENDATIONS
-
     st.divider()
     st.subheader("🤖 Recommended Deals For You")
-
-    st.caption(
-        "Available listings are ranked by discount percentage."
-    )
 
     try:
         recommendations = get_food_recommendations()
@@ -780,7 +704,6 @@ elif page == "Customer Dashboard":
             )
 
             with recommendation_columns[index % 3]:
-
                 with st.container(border=True):
 
                     st.markdown("### 🍽️ " + str(food_name))
@@ -799,8 +722,6 @@ elif page == "Customer Dashboard":
 
     else:
         st.info("No recommended food deals are available right now.")
-
-    # MARKETPLACE
 
     foods = get_marketplace_foods(search, category)
 
@@ -846,10 +767,7 @@ elif page == "Customer Dashboard":
                     st.write("**Restaurant:** " + food["restaurant_name"])
                     st.write("**Category:** " + str(food["category"]))
                     st.write("**Location:** " + str(food["address"]))
-                    st.write(
-                        "**Available quantity:** " +
-                        str(food["available_quantity"])
-                    )
+                    st.write("**Available quantity:** " + str(food["available_quantity"]))
 
                     try:
                         deadline = datetime.fromisoformat(food["consume_by"])
@@ -883,17 +801,11 @@ elif page == "Customer Dashboard":
                             .get("quantity", 0)
                         )
 
-                        new_quantity = (
-                            existing_quantity + int(selected_quantity)
-                        )
+                        new_quantity = existing_quantity + int(selected_quantity)
 
                         if new_quantity > int(food["available_quantity"]):
-                            st.error(
-                                "You cannot add more than the available quantity."
-                            )
-
+                            st.error("You cannot add more than the available quantity.")
                         else:
-
                             st.session_state.cart[food_id] = {
                                 "food_id": food_id,
                                 "food_name": food["food_name"],
@@ -905,10 +817,9 @@ elif page == "Customer Dashboard":
                             st.success("Food added to your cart!")
                             st.rerun()
 
-    # SHOPPING CART
+    # CART
 
     st.divider()
-
     st.markdown(
         '<div class="section-title">🛍️ Your Shopping Cart</div>',
         unsafe_allow_html=True
@@ -917,7 +828,6 @@ elif page == "Customer Dashboard":
     cart = st.session_state.cart
 
     if not cart:
-
         st.info("Your cart is empty.")
 
     else:
@@ -926,10 +836,7 @@ elif page == "Customer Dashboard":
 
         for food_id, item in list(cart.items()):
 
-            line_total = (
-                float(item["price"]) * int(item["quantity"])
-            )
-
+            line_total = float(item["price"]) * int(item["quantity"])
             total_amount += line_total
 
             with st.container(border=True):
@@ -949,10 +856,7 @@ elif page == "Customer Dashboard":
                 with cart_col3:
                     st.write("**₹" + f"{line_total:.2f}" + "**")
 
-                    if st.button(
-                        "Remove",
-                        key="remove_cart_" + str(food_id)
-                    ):
+                    if st.button("Remove", key="remove_cart_" + str(food_id)):
                         del st.session_state.cart[food_id]
                         st.rerun()
 
@@ -968,10 +872,7 @@ elif page == "Customer Dashboard":
 
         with checkout_col1:
 
-            if st.button(
-                "✅ Place Order",
-                use_container_width=True
-            ):
+            if st.button("✅ Place Order", use_container_width=True):
 
                 success, message, order_ids = place_orders(
                     user["user_id"],
@@ -979,33 +880,24 @@ elif page == "Customer Dashboard":
                 )
 
                 if success:
-
                     st.session_state.cart = {}
-
                     st.success(
                         message + " Order ID(s): " +
                         ", ".join(map(str, order_ids))
                     )
-
                     st.rerun()
-
                 else:
                     st.error(message)
 
         with checkout_col2:
 
-            if st.button(
-                "🗑️ Clear Cart",
-                use_container_width=True
-            ):
-
+            if st.button("🗑️ Clear Cart", use_container_width=True):
                 st.session_state.cart = {}
                 st.rerun()
 
-    # CUSTOMER ORDER HISTORY
+    # ORDER HISTORY
 
     st.divider()
-
     st.markdown(
         '<div class="section-title">📋 Your Orders</div>',
         unsafe_allow_html=True
@@ -1014,7 +906,6 @@ elif page == "Customer Dashboard":
     customer_orders = get_customer_orders(user["user_id"])
 
     if not customer_orders:
-
         st.info("You have not placed any orders yet.")
 
     else:
@@ -1036,7 +927,6 @@ elif page == "Customer Dashboard":
                 st.write("**Order date:** " + str(first["order_date"]))
 
                 for row in rows:
-
                     st.write(
                         "• " + row["food_name"] + " — " +
                         str(row["quantity"]) + " × ₹" +
@@ -1063,7 +953,6 @@ elif page == "Restaurant Dashboard":
     restaurant = get_restaurant_details(user["user_id"])
 
     if not restaurant:
-
         st.error("Restaurant details could not be found.")
 
     else:
@@ -1091,21 +980,10 @@ elif page == "Restaurant Dashboard":
 
             st.subheader("Add Surplus Food")
 
-            st.write(
-                "Add food that is unsold but still safe to consume."
-            )
-
             with st.form("add_food_form"):
 
-                food_name = st.text_input(
-                    "Food Name",
-                    placeholder="Example: Veg Burger"
-                )
-
-                description = st.text_area(
-                    "Food Description",
-                    placeholder="Describe your food..."
-                )
+                food_name = st.text_input("Food Name")
+                description = st.text_area("Food Description")
 
                 category = st.selectbox(
                     "Food Category",
@@ -1140,14 +1018,14 @@ elif page == "Restaurant Dashboard":
                     step=1
                 )
 
+                now = datetime.now()
+                deadline_default = now + timedelta(hours=3)
+
                 st.markdown("### Food Timing")
 
                 col3, col4 = st.columns(2)
 
-                now = datetime.now()
-
                 with col3:
-
                     prepared_date = st.date_input(
                         "Preparation Date",
                         value=now.date()
@@ -1155,16 +1033,10 @@ elif page == "Restaurant Dashboard":
 
                     prepared_time = st.time_input(
                         "Preparation Time",
-                        value=now.time().replace(
-                            second=0,
-                            microsecond=0
-                        )
+                        value=now.time().replace(second=0, microsecond=0)
                     )
 
                 with col4:
-
-                    deadline_default = now + timedelta(hours=3)
-
                     consume_date = st.date_input(
                         "Consume By Date",
                         value=deadline_default.date(),
@@ -1173,22 +1045,15 @@ elif page == "Restaurant Dashboard":
 
                     consume_time = st.time_input(
                         "Consume By Time",
-                        value=deadline_default.time().replace(
-                            second=0,
-                            microsecond=0
-                        )
+                        value=deadline_default.time().replace(second=0, microsecond=0)
                     )
 
                 st.warning(
-                    "Only list food that is properly stored and "
-                    "still safe to consume. Never list spoiled, "
-                    "expired or improperly handled food."
+                    "Only list food that is properly stored and still safe to consume."
                 )
 
                 safety_verified = st.checkbox(
-                    "I confirm that this food has been checked "
-                    "and is safe to offer within the stated "
-                    "consumption deadline."
+                    "I confirm that this food has been checked and is safe to offer."
                 )
 
                 submitted = st.form_submit_button(
@@ -1198,49 +1063,27 @@ elif page == "Restaurant Dashboard":
 
                 if submitted:
 
-                    prepared_at = datetime.combine(
-                        prepared_date,
-                        prepared_time
-                    )
-
-                    consume_by = datetime.combine(
-                        consume_date,
-                        consume_time
-                    )
-
+                    prepared_at = datetime.combine(prepared_date, prepared_time)
+                    consume_by = datetime.combine(consume_date, consume_time)
                     current_time = datetime.now()
 
                     if not food_name.strip():
-
                         st.error("Please enter the food name.")
 
                     elif discounted_price > original_price:
-
-                        st.error(
-                            "Discounted price cannot be greater than original price."
-                        )
+                        st.error("Discounted price cannot exceed original price.")
 
                     elif prepared_at > current_time:
-
                         st.error("Preparation time cannot be in the future.")
 
                     elif consume_by <= current_time:
-
-                        st.error(
-                            "Consumption deadline must be in the future."
-                        )
+                        st.error("Consumption deadline must be in the future.")
 
                     elif consume_by <= prepared_at:
-
-                        st.error(
-                            "Consumption deadline must be after preparation time."
-                        )
+                        st.error("Consumption deadline must be after preparation time.")
 
                     elif not safety_verified:
-
-                        st.error(
-                            "Please confirm the food safety declaration."
-                        )
+                        st.error("Please confirm the food safety declaration.")
 
                     else:
 
@@ -1283,25 +1126,19 @@ elif page == "Restaurant Dashboard":
             foods = get_restaurant_foods(restaurant_id)
 
             if not foods:
-
                 st.info("You have not added any food items yet.")
 
             else:
 
-                st.write(
-                    "Total food listings: " + str(len(foods))
-                )
+                st.write("Total food listings: " + str(len(foods)))
 
                 for food in foods:
 
                     food_id = int(food["food_id"])
 
                     try:
-                        deadline = datetime.fromisoformat(
-                            food["consume_by"]
-                        )
+                        deadline = datetime.fromisoformat(food["consume_by"])
                         is_expired = deadline <= datetime.now()
-
                     except (ValueError, TypeError):
                         deadline = None
                         is_expired = True
@@ -1320,56 +1157,33 @@ elif page == "Restaurant Dashboard":
                         with col1:
 
                             st.markdown("### " + food["food_name"])
+                            st.write(food["description"] or "No description")
+                            st.write("**Category:** " + str(food["category"]))
 
                             st.write(
-                                food["description"] or "No description"
+                                "**Price:** ₹" + str(food["discounted_price"]) +
+                                " (Original: ₹" + str(food["original_price"]) + ")"
                             )
 
                             st.write(
-                                "**Category:** " + str(food["category"])
-                            )
-
-                            st.write(
-                                "**Price:** ₹" +
-                                str(food["discounted_price"]) +
-                                " (Original: ₹" +
-                                str(food["original_price"]) + ")"
-                            )
-
-                            st.write(
-                                "**Quantity:** " +
-                                str(food["available_quantity"])
+                                "**Quantity:** " + str(food["available_quantity"])
                             )
 
                             if deadline:
-
                                 st.write(
                                     "**Consume by:** " +
                                     deadline.strftime("%d-%m-%Y %I:%M %p")
                                 )
 
                             if is_expired:
-
-                                st.error(
-                                    "Expired or invalid deadline – unavailable"
-                                )
-
+                                st.error("Expired or invalid deadline – unavailable")
                             elif not food["safety_verified"]:
-
-                                st.warning(
-                                    "Safety confirmation missing – unavailable"
-                                )
-
+                                st.warning("Safety confirmation missing – unavailable")
                             elif food["available_quantity"] <= 0:
-
                                 st.warning("Out of stock")
-
                             elif is_active:
-
                                 st.success("Available for marketplace")
-
                             else:
-
                                 st.info("Currently unavailable")
 
                         with col2:
@@ -1385,23 +1199,16 @@ elif page == "Restaurant Dashboard":
                                 ):
 
                                     result = update_food_availability(
-                                        food_id,
-                                        restaurant_id,
-                                        False
+                                        food_id, restaurant_id, False
                                     )
 
                                     if result:
-
                                         st.session_state.listing_message = (
-                                            "success",
-                                            "Listing marked unavailable."
+                                            "success", "Listing marked unavailable."
                                         )
-
                                     else:
-
                                         st.session_state.listing_message = (
-                                            "error",
-                                            "Could not update this listing."
+                                            "error", "Could not update this listing."
                                         )
 
                                     st.rerun()
@@ -1423,36 +1230,24 @@ elif page == "Restaurant Dashboard":
                                     ):
 
                                         result = update_food_availability(
-                                            food_id,
-                                            restaurant_id,
-                                            True
+                                            food_id, restaurant_id, True
                                         )
 
                                         if result:
-
                                             st.session_state.listing_message = (
-                                                "success",
-                                                "Listing is now available."
+                                                "success", "Listing is now available."
                                             )
-
                                         else:
-
                                             st.session_state.listing_message = (
-                                                "error",
-                                                "Could not update this listing."
+                                                "error", "Could not update this listing."
                                             )
 
                                         st.rerun()
 
                                 else:
-
-                                    st.caption(
-                                        "Cannot reactivate this listing."
-                                    )
+                                    st.caption("Cannot reactivate this listing.")
 
                             st.divider()
-
-                            # DELETE LISTING
 
                             if st.button(
                                 "🗑️ Delete Listing",
@@ -1462,44 +1257,29 @@ elif page == "Restaurant Dashboard":
 
                                 try:
 
-                                    result = delete_food(
-                                        food_id,
-                                        restaurant_id
-                                    )
+                                    result = delete_food(food_id, restaurant_id)
 
                                     if isinstance(result, tuple):
-
                                         success, message = result
-
                                     else:
-
                                         success = bool(result)
-
                                         message = (
                                             "Listing deleted successfully!"
-                                            if success
-                                            else "Could not delete this listing."
+                                            if success else "Could not delete this listing."
                                         )
 
                                     if success:
-
                                         st.session_state.listing_message = (
-                                            "success",
-                                            message
+                                            "success", message
                                         )
-
                                     else:
-
                                         st.session_state.listing_message = (
-                                            "error",
-                                            message
+                                            "error", message
                                         )
 
                                 except Exception as error:
-
                                     st.session_state.listing_message = (
-                                        "error",
-                                        "Deletion failed: " + str(error)
+                                        "error", "Deletion failed: " + str(error)
                                     )
 
                                 st.rerun()
@@ -1510,12 +1290,9 @@ elif page == "Restaurant Dashboard":
 
             st.subheader("Customer Orders")
 
-            restaurant_orders = get_restaurant_orders(
-                restaurant_id
-            )
+            restaurant_orders = get_restaurant_orders(restaurant_id)
 
             if not restaurant_orders:
-
                 st.info("No customer orders have been placed yet.")
 
             else:
@@ -1523,10 +1300,7 @@ elif page == "Restaurant Dashboard":
                 orders_by_id = {}
 
                 for row in restaurant_orders:
-
-                    orders_by_id.setdefault(
-                        row["order_id"], []
-                    ).append(row)
+                    orders_by_id.setdefault(row["order_id"], []).append(row)
 
                 for order_id, rows in orders_by_id.items():
 
@@ -1535,25 +1309,12 @@ elif page == "Restaurant Dashboard":
                     with st.container(border=True):
 
                         st.markdown("### Order #" + str(order_id))
-
-                        st.write(
-                            "**Customer:** " + first["customer_name"]
-                        )
-
-                        st.write(
-                            "**Email:** " + first["customer_email"]
-                        )
-
-                        st.write(
-                            "**Order date:** " + str(first["order_date"])
-                        )
-
-                        st.write(
-                            "**Current status:** " + first["order_status"]
-                        )
+                        st.write("**Customer:** " + first["customer_name"])
+                        st.write("**Email:** " + first["customer_email"])
+                        st.write("**Order date:** " + str(first["order_date"]))
+                        st.write("**Current status:** " + first["order_status"])
 
                         for row in rows:
-
                             st.write(
                                 "• " + row["food_name"] + " — " +
                                 str(row["quantity"]) + " × ₹" +
@@ -1581,8 +1342,7 @@ elif page == "Restaurant Dashboard":
                             status_options,
                             index=(
                                 status_options.index(current_status)
-                                if current_status in status_options
-                                else 0
+                                if current_status in status_options else 0
                             ),
                             key="order_status_" + str(order_id)
                         )
@@ -1593,54 +1353,36 @@ elif page == "Restaurant Dashboard":
                         ):
 
                             if selected_status == "Pending":
-
-                                st.warning(
-                                    "Choose a status other than Pending."
-                                )
+                                st.warning("Choose a status other than Pending.")
 
                             elif update_order_status(
-                                order_id,
-                                restaurant_id,
-                                selected_status
+                                order_id, restaurant_id, selected_status
                             ):
-
                                 st.success("Order status updated.")
                                 st.rerun()
 
                             else:
+                                st.error("Could not update this order.")
 
-                                st.error(
-                                    "Could not update this order."
-                                )
-
-        # RESTAURANT ANALYTICS
+        # ANALYTICS
 
         with analytics_tab:
 
             st.subheader("📊 Restaurant Performance")
 
-            analytics = get_restaurant_analytics(
-                restaurant_id
-            )
-
+            analytics = get_restaurant_analytics(restaurant_id)
             summary = analytics["summary"]
 
             metric1, metric2, metric3, metric4 = st.columns(4)
 
-            metric1.metric(
-                "Total Orders",
-                int(summary["total_orders"] or 0)
-            )
+            metric1.metric("Total Orders", int(summary["total_orders"] or 0))
 
             metric2.metric(
                 "Revenue",
                 "₹" + f'{float(summary["total_revenue"] or 0):,.2f}'
             )
 
-            metric3.metric(
-                "Items Sold",
-                int(summary["items_sold"] or 0)
-            )
+            metric3.metric("Items Sold", int(summary["items_sold"] or 0))
 
             metric4.metric(
                 "Completed Orders",
@@ -1656,8 +1398,7 @@ elif page == "Restaurant Dashboard":
             if not analytics["best_sellers"]:
 
                 st.info(
-                    "No completed sales data yet. "
-                    "Analytics will appear after customer orders."
+                    "No completed sales data yet. Analytics will appear after orders."
                 )
 
             else:
@@ -1668,9 +1409,7 @@ elif page == "Restaurant Dashboard":
 
                     st.markdown("#### 🏆 Best-Selling Food")
 
-                    best_df = pd.DataFrame(
-                        analytics["best_sellers"]
-                    )
+                    best_df = pd.DataFrame(analytics["best_sellers"])
 
                     st.bar_chart(
                         best_df.set_index("food_name")["quantity_sold"]
@@ -1686,9 +1425,7 @@ elif page == "Restaurant Dashboard":
 
                     st.markdown("#### 🍽️ Sales by Category")
 
-                    category_df = pd.DataFrame(
-                        analytics["category_sales"]
-                    )
+                    category_df = pd.DataFrame(analytics["category_sales"])
 
                     st.bar_chart(
                         category_df.set_index("category")["quantity_sold"]
@@ -1704,9 +1441,7 @@ elif page == "Restaurant Dashboard":
 
                 if analytics["daily_sales"]:
 
-                    daily_df = pd.DataFrame(
-                        analytics["daily_sales"]
-                    )
+                    daily_df = pd.DataFrame(analytics["daily_sales"])
 
                     daily_df["order_day"] = pd.to_datetime(
                         daily_df["order_day"]
@@ -1719,15 +1454,12 @@ elif page == "Restaurant Dashboard":
                     )
 
                 else:
-
-                    st.info(
-                        "Daily sales trend will appear after orders."
-                    )
+                    st.info("Daily sales trend will appear after orders.")
 
             st.info(
-                "Demand forecasting will be added after enough order "
-                "history is collected. This dashboard currently reports "
-                "actual sales, not AI predictions."
+                "Demand forecasting will be added after enough order history "
+                "is collected. This dashboard currently reports actual sales, "
+                "not AI predictions."
             )
 
 
@@ -1773,22 +1505,10 @@ elif page == "Contact":
 
         if submitted:
 
-            if (
-                name.strip()
-                and email.strip()
-                and message.strip()
-            ):
-
-                st.success(
-                    "Thank you for contacting ResQFood!"
-                )
-
-                st.caption(
-                    "Demo form: messages are not saved yet."
-                )
-
+            if name.strip() and email.strip() and message.strip():
+                st.success("Thank you for contacting ResQFood!")
+                st.caption("Demo form: messages are not saved yet.")
             else:
-
                 st.error("Please fill in all fields.")
 
 
